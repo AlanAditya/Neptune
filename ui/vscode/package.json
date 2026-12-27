@@ -1,0 +1,98 @@
+{
+  "name": "neptune-notebook",
+  "displayName": "Neptune: C++ Notebooks",
+  "description": "Jupyter-style notebooks for C++, backed by the Neptune kernel.",
+  "publisher": "neptune",
+  "version": "0.0.1",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Notebooks"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onNotebook:neptune-notebook"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "neptune-matrix",
+        "aliases": [
+          "Matrix (C++)"
+        ],
+        "configuration": "./syntaxes/matrix-language.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "neptune-matrix",
+        "scopeName": "source.cpp.neptune-matrix",
+        "path": "./syntaxes/matrix.tmLanguage.json"
+      }
+    ],
+    "notebooks": [
+      {
+        "type": "neptune-notebook",
+        "displayName": "Neptune Notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.nbcpp"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "neptune.restartKernel",
+        "title": "Restart Kernel",
+        "category": "Neptune",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "neptune.newNotebook",
+        "title": "New C++ Notebook",
+        "category": "Neptune"
+      }
+    ],
+    "menus": {
+      "notebook/toolbar": [
+        {
+          "command": "neptune.restartKernel",
+          "when": "notebookType == neptune-notebook",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Neptune",
+      "properties": {
+        "neptune.kernelPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to neptune-kernel. Leave empty to use the installed one (~/.neptune/bin, then Homebrew's and /usr/local's bin)."
+        },
+        "neptune.clangdPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to clangd, used for autocomplete. Leave empty to use Xcode's (`xcrun --find clangd`)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "dependencies": {
+    "vscode-jsonrpc": "^8.2.1",
+    "vscode-languageserver-protocol": "^3.17.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.5.0"
+  }
+}
