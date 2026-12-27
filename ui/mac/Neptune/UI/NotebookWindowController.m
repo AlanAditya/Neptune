@@ -130,7 +130,7 @@ static NSToolbarItemIdentifier const NPRestartKernelItemIdentifier = @"NPRestart
 
 - (void)addCellButtonTapped:(id)sender {
     NPNotebookDocument *document = (NPNotebookDocument *)self.document;
-    NPCell *newCell = [[NPCell alloc] initWithLanguage:NPCellLanguageCPP source:@""];
+    NPCell *newCell = [[NPCell alloc] initWithLanguage:document.cells.lastObject.language ?: NPCellLanguageCPP source:@""];
     [document insertCell:newCell atIndex:document.cells.count];
     [self appendCellController:[self makeControllerForCell:newCell]];
 }

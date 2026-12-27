@@ -9,10 +9,10 @@
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NSString *NPCellLanguage NS_TYPED_ENUM;
-/// Incremental, persistent-state execution via the embedded clang Interpreter.
+/// C++ with the standard library.
 extern NPCellLanguage const NPCellLanguageCPP;
-/// Recompile-accumulated-declarations-and-run execution (see kernel design notes).
-extern NPCellLanguage const NPCellLanguageObjCPP;
+/// C++ with the matrix library and renderer: the environment environments/matrix/build.sh makes.
+extern NPCellLanguage const NPCellLanguageMatrix;
 
 /// One cell in a notebook: a block of source in a single language, plus
 /// whatever output was produced the last time it was run.

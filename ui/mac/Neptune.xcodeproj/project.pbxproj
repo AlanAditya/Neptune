@@ -6,47 +6,8 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		5ACF16851AFB979616FC3948 /* NeptuneKernel in Embed Kernel Helper */ = {isa = PBXBuildFile; fileRef = CA0D8E59D039904318075C41 /* NeptuneKernel */; };
-		B15CF7B5027BC165AD728472 /* NPObjCxxEngine.mm in Sources */ = {isa = PBXBuildFile; fileRef = 8CE1D8520D21DC154E9AE2D3 /* NPObjCxxEngine.mm */; };
-		C75A722CC2CFFC2FB44D6920 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25CDD4860045ABF6E05F79F3 /* Cocoa.framework */; };
-		CDC7E333C3A9B395A1A9D61A /* NPCxxEngine.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5D4AD36C588F77C9BFF24FDF /* NPCxxEngine.mm */; };
-		CED8497FC7C04118D902A29B /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4E97852E86628B8C1D445955 /* main.mm */; };
-/* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		3853AE99BF5F72B709BD6ABD /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = AB448644303F3FE1005616F3 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 48FC322A391F6C9B4DCF2680;
-			remoteInfo = NeptuneKernel;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		BA680638F132AB6572F31086 /* Embed Kernel Helper */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = Contents/Helpers;
-			dstSubfolderSpec = 1;
-			files = (
-				5ACF16851AFB979616FC3948 /* NeptuneKernel in Embed Kernel Helper */,
-			);
-			name = "Embed Kernel Helper";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
-		25CDD4860045ABF6E05F79F3 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
-		4E97852E86628B8C1D445955 /* main.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = main.mm; sourceTree = "<group>"; };
-		5981B7001303A69C03CC9699 /* NPCxxEngine.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = NPCxxEngine.h; sourceTree = "<group>"; };
-		5D4AD36C588F77C9BFF24FDF /* NPCxxEngine.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = NPCxxEngine.mm; sourceTree = "<group>"; };
-		8CE1D8520D21DC154E9AE2D3 /* NPObjCxxEngine.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = NPObjCxxEngine.mm; sourceTree = "<group>"; };
-		9E73B41CE58E17EEC8A1556E /* NPObjCxxEngine.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = NPObjCxxEngine.h; sourceTree = "<group>"; };
 		AB44864C303F3FE1005616F3 /* Neptune.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Neptune.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		CA0D8E59D039904318075C41 /* NeptuneKernel */ = {isa = PBXFileReference; includeInIndex = 0; path = NeptuneKernel; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -60,14 +21,6 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		99C3D002BF511E58791C77D0 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				C75A722CC2CFFC2FB44D6920 /* Cocoa.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		AB448649303F3FE1005616F3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -78,34 +31,11 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		1D9A6534F55CA6F555FDDECD /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				C02EA717D9B19112608E42C2 /* OS X */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		41EB70FA1E64AEFDF2C7BF8B /* NeptuneKernel */ = {
-			isa = PBXGroup;
-			children = (
-				4E97852E86628B8C1D445955 /* main.mm */,
-				5981B7001303A69C03CC9699 /* NPCxxEngine.h */,
-				5D4AD36C588F77C9BFF24FDF /* NPCxxEngine.mm */,
-				9E73B41CE58E17EEC8A1556E /* NPObjCxxEngine.h */,
-				8CE1D8520D21DC154E9AE2D3 /* NPObjCxxEngine.mm */,
-			);
-			name = NeptuneKernel;
-			path = NeptuneKernel;
-			sourceTree = "<group>";
-		};
 		AB448643303F3FE1005616F3 = {
 			isa = PBXGroup;
 			children = (
 				AB44864E303F3FE1005616F3 /* Neptune */,
 				AB44864D303F3FE1005616F3 /* Products */,
-				1D9A6534F55CA6F555FDDECD /* Frameworks */,
-				41EB70FA1E64AEFDF2C7BF8B /* NeptuneKernel */,
 			);
 			sourceTree = "<group>";
 		};
@@ -113,38 +43,13 @@
 			isa = PBXGroup;
 			children = (
 				AB44864C303F3FE1005616F3 /* Neptune.app */,
-				CA0D8E59D039904318075C41 /* NeptuneKernel */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		C02EA717D9B19112608E42C2 /* OS X */ = {
-			isa = PBXGroup;
-			children = (
-				25CDD4860045ABF6E05F79F3 /* Cocoa.framework */,
-			);
-			name = "OS X";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		48FC322A391F6C9B4DCF2680 /* NeptuneKernel */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 4BB3C3B16432622DFCFCFE9D /* Build configuration list for PBXNativeTarget "NeptuneKernel" */;
-			buildPhases = (
-				42881ED2A392A16C0DBEE283 /* Sources */,
-				99C3D002BF511E58791C77D0 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = NeptuneKernel;
-			productName = NeptuneKernel;
-			productReference = CA0D8E59D039904318075C41 /* NeptuneKernel */;
-			productType = "com.apple.product-type.tool";
-		};
 		AB44864B303F3FE1005616F3 /* Neptune */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AB44865E303F3FE3005616F3 /* Build configuration list for PBXNativeTarget "Neptune" */;
@@ -152,12 +57,10 @@
 				AB448648303F3FE1005616F3 /* Sources */,
 				AB448649303F3FE1005616F3 /* Frameworks */,
 				AB44864A303F3FE1005616F3 /* Resources */,
-				BA680638F132AB6572F31086 /* Embed Kernel Helper */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				B814305FD97A7FE1DAAD1F8F /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				AB44864E303F3FE1005616F3 /* Neptune */,
@@ -196,7 +99,6 @@
 			projectRoot = "";
 			targets = (
 				AB44864B303F3FE1005616F3 /* Neptune */,
-				48FC322A391F6C9B4DCF2680 /* NeptuneKernel */,
 			);
 		};
 /* End PBXProject section */
@@ -212,16 +114,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		42881ED2A392A16C0DBEE283 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				CED8497FC7C04118D902A29B /* main.mm in Sources */,
-				CDC7E333C3A9B395A1A9D61A /* NPCxxEngine.mm in Sources */,
-				B15CF7B5027BC165AD728472 /* NPObjCxxEngine.mm in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		AB448648303F3FE1005616F3 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -231,60 +123,7 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin PBXTargetDependency section */
-		B814305FD97A7FE1DAAD1F8F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = NeptuneKernel;
-			target = 48FC322A391F6C9B4DCF2680 /* NeptuneKernel */;
-			targetProxy = 3853AE99BF5F72B709BD6ABD /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
-
 /* Begin XCBuildConfiguration section */
-		32D9E9F8C7E57F06751955B4 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3MHBFL6A6H;
-				ENABLE_HARDENED_RUNTIME = NO;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GCC_ENABLE_CPP_EXCEPTIONS = YES;
-				GCC_ENABLE_CPP_RTTI = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Aditya.Neptune.NeptuneKernel;
-				PRODUCT_NAME = NeptuneKernel;
-				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
-			};
-			name = Debug;
-		};
-		7080774ABFEC6E2E0D2083E3 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3MHBFL6A6H;
-				ENABLE_HARDENED_RUNTIME = NO;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GCC_ENABLE_CPP_EXCEPTIONS = YES;
-				GCC_ENABLE_CPP_RTTI = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Aditya.Neptune.NeptuneKernel;
-				PRODUCT_NAME = NeptuneKernel;
-				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
-			};
-			name = Release;
-		};
 		AB44865C303F3FE3005616F3 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -459,15 +298,6 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		4BB3C3B16432622DFCFCFE9D /* Build configuration list for PBXNativeTarget "NeptuneKernel" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				7080774ABFEC6E2E0D2083E3 /* Release */,
-				32D9E9F8C7E57F06751955B4 /* Debug */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		AB448647303F3FE1005616F3 /* Build configuration list for PBXProject "Neptune" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 typedef void (^NPKernelOutputHandler)(NSString *text, BOOL isStderr);
 typedef void (^NPKernelRunCompletion)(BOOL success, NSArray<NPCellOutput *> *outputs);
 
-/// Owns the XPC connection to NeptuneKernel.xpc for one notebook window.
+/// Owns the kernel process of one notebook window.
 /// Connects lazily and reconnects transparently if the kernel process dies.
 @interface NPKernelClient : NSObject
 

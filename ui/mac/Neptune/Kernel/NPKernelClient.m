@@ -2,9 +2,8 @@
 //  NPKernelClient.m
 //  Neptune
 //
-//  Talks to NeptuneKernel (a plain command-line tool embedded at
-//  Contents/Helpers/NeptuneKernel) over stdin/stdout, launched via NSTask.
-//  See NeptuneKernel/main.mm for the wire protocol.
+//  Starts the Neptune kernel, a separate program, and talks to it over its
+//  stdin and stdout. See kernel/src/main.cpp for the wire protocol.
 //
 
 #import "NPKernelClient.h"
@@ -29,9 +28,20 @@
     return self;
 }
 
-- (NSString *)kernelExecutablePath {
-    NSString *bundlePath = [[NSBundle mainBundle] bundlePath];
-    return [bundlePath stringByAppendingPathComponent:@"Contents/Helpers/NeptuneKernel"];
+/// The installed kernel (see kernel/README.md); the VS Code extension looks in the same places.
+- (nullable NSString *)kernelExecutablePath {
+    NSArray<NSString *> *candidates = @[
+        NSProcessInfo.processInfo.environment[@"NEPTUNE_KERNEL"] ?: @"",
+        [NSHomeDirectory() stringByAppendingPathComponent:@".neptune/bin/neptune-kernel"],
+        @"/opt/homebrew/bin/neptune-kernel",
+        @"/usr/local/bin/neptune-kernel",
+    ];
+    for (NSString *path in candidates) {
+        if ([NSFileManager.defaultManager isExecutableFileAtPath:path]) {
+            return path;
+        }
+    }
+    return nil;
 }
 
 - (void)connect {
@@ -39,8 +49,12 @@
         return;
     }
 
+    NSString *kernelPath = [self kernelExecutablePath];
+    if (!kernelPath) {
+        return;
+    }
     NSTask *task = [[NSTask alloc] init];
-    task.executableURL = [NSURL fileURLWithPath:[self kernelExecutablePath]];
+    task.executableURL = [NSURL fileURLWithPath:kernelPath];
 
     NSPipe *stdInPipe = [NSPipe pipe];
     NSPipe *stdOutPipe = [NSPipe pipe];
@@ -55,6 +69,20 @@
             return;
         }
         [weakSelf handleIncomingData:data];
+    };
+
+    // Cells run inside the kernel, so one can take it down. The next run starts a new one.
+    task.terminationHandler = ^(NSTask *ended) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            NPKernelClient *client = weakSelf;
+            if (client.task != ended) {
+                return;
+            }
+            client.task = nil;
+            client.stdInHandle = nil;
+            [client.incomingBuffer setLength:0];
+            [client failActiveRuns:@"The kernel crashed. Its variables are gone; run the cells again."];
+        });
     };
 
     NSError *error = nil;
@@ -73,7 +101,17 @@
     self.task = nil;
     self.stdInHandle = nil;
     [self.incomingBuffer setLength:0];
+    [self failActiveRuns:@"The kernel was restarted."];
     [self connect];
+}
+
+- (void)failActiveRuns:(NSString *)reason {
+    NSArray<NPKernelRunCompletion> *completions = self.activeCompletions.allValues;
+    [self.activeHandlers removeAllObjects];
+    [self.activeCompletions removeAllObjects];
+    for (NPKernelRunCompletion completion in completions) {
+        completion(NO, @[[NPCellOutput outputWithKind:NPCellOutputKindError text:reason]]);
+    }
 }
 
 - (void)runCellWithIdentifier:(NSString *)identifier
@@ -94,7 +132,8 @@
         [self.activeHandlers removeObjectForKey:identifier];
         [self.activeCompletions removeObjectForKey:identifier];
         NPCellOutput *errorOutput = [NPCellOutput outputWithKind:NPCellOutputKindError
-                                                              text:@"Kernel process is not running."];
+                                                              text:@"Couldn't start the Neptune kernel. Install it from the project's kernel folder: "
+                                                                   "cmake -S kernel -B build && cmake --build build && cmake --install build"];
         completion(NO, @[errorOutput]);
         return;
     }

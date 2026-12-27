@@ -6,7 +6,7 @@
 #import "NPCell.h"
 
 NPCellLanguage const NPCellLanguageCPP = @"cpp";
-NPCellLanguage const NPCellLanguageObjCPP = @"objcpp";
+NPCellLanguage const NPCellLanguageMatrix = @"matrix";
 
 @implementation NPCell
 
