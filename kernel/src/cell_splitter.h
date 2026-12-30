@@ -494,6 +494,12 @@ private:
             size_t stop = d.after;
             Declarator next;
             for (; stop < end; stop = opens(at(stop)) ? skipBrackets(stop) : stop + 1) {
+                // Template arguments, and not `a < b, c = d > e`.
+                if (const size_t after = at(stop) == "<" ? skipAngles(stop, end) : 0) {
+                    size_t assigned = stop;
+                    while (assigned < after && at(assigned) != "=") assigned = opens(at(assigned)) ? skipBrackets(assigned) : assigned + 1;
+                    if (assigned >= after) stop = after - 1;
+                }
                 if (at(stop) != ",") continue;
                 next = declarator(typeOnly(d), stop + 1, end);
                 // The comma of `std::pair<int, float>(...)` isn't followed by a declarator.

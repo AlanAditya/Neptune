@@ -18,6 +18,7 @@ int main(){
   t("#include <vector>\n#define N 3\nint z = N;","D D:N V:z"); t("#if 1\nint q;\n#endif\nx","D E"); t("f(*p);","S"); t("void (*fp)(int) = g;","B:fp"); t("P::P(int x) : v(x) {}","D:P::P"); t("void P::go() const { }","D:P::go");
   t("matrix operator+(P l, P r) { return l; }","D:operator+(P l, P r)"); t("std::cout << x << \"a;b{\" << '}';","S"); t("x = 3; x += 2; x++","S S E"); t("[&]{ x = 1; }();","S"); t("std::thread([]{ f(); }).join();","S"); t("return;","S");
   t("const float lr = 0.1f;","V:lr"); t("const auto& q = a;","B:q"); t("unsigned long long n = 5;","V:n"); t("a[0, R()] = b;","S"); t("matrix::sin(x)","E"); t("if (a < b && x > 3) x = 1;","S"); t("a < b","E"); t("auto s = R\"(a;\"{)\"; x","V:s E");
+  t("auto [g, s, h] = r.subplots<A, B, C>(1, 3);","V:np_unpacked_g_s_h D:g D:s D:h"); t("auto t = std::tuple<int, A, B, C<int, A, B>>(), u = 3;","V:t V:u"); t("bool c = a < b, d = x > 3;","V:c V:d"); t("bool c = a < b, d(x > 3), e;","V:c V:d V:e");
   t("// only a comment",""); t("@interface A : NSObject\n- (void)f;\n@end\nx","D E"); t("std::function<float(float)> g = f;","V:g"); t("Foo y","V:y"); t("while (r.is_open()) r.poll();","S"); t("int n = a < b ? 1 : 2, m = 3;","V:n V:m"); t("delete p;","S"); t("auto w = f(x);","V:w"); t("matrix y = x[R(), 3], z = y;","V:y V:z"); t("inline float g(float v) { return v; }","D:g"); t("extern \"C\" int puts2(const char*);","D");
   printf("%d failures\n",fails);
   return fails != 0;
