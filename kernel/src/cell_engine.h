@@ -105,7 +105,18 @@ template <class T> constexpr std::string_view type_name() {
     return s.substr(0, s.rfind(']'));
 }
 template <class T> struct Type { using type = T; };
-template <class T, unsigned long Size> using Stored = std::enable_if_t<sizeof(T) == Size, T>;
+// An earlier cell's variable. A template, because there an Objective-C pointer is __strong without saying so.
+template <class T, unsigned long Size> requires (sizeof(T) == Size) T& at(void* address) { return *(T*)address; }
+// Whether T is the type that was printed as `name`, which doesn't have the cells' own namespace.
+template <class T> constexpr bool prints_as(std::string_view name) {
+    const std::string_view full = type_name<T>(), ours = "np_cells::";
+    size_t n = 0;
+    for (size_t i = 0; i < full.size(); i++) {
+        if (full.substr(i, ours.size()) == ours) i += ours.size() - 1;
+        else if (n == name.size() || full[i] != name[n++]) return false;
+    }
+    return n == name.size();
+}
 
 // Where a variable goes: over the old one of that name if the type is still the same.
 template <class T, class Old> T& place(void* storage, void* old) {
@@ -155,11 +166,12 @@ class CellEngine {
         void* address = nullptr;      // a variable's storage
         std::string type;             // its type as the compiler prints it
         unsigned long size = 0;
+        bool asWritten = false;       // `type` doesn't compile, so later cells get it from the cell's own text
 
         bool isVariable() const { return chunk.kind != Chunk::Declaration; }
         // A lambda's type has no name, so later cells get it by compiling the lambda again.
         bool nameless() const { return type.find("(lambda") != type.npos || type.find("(unnamed") != type.npos || type.find("(anonymous") != type.npos; }
-        std::set<std::string> uses() const { return isVariable() && address && !nameless() ? CellSplitter::identifiers(type) : chunk.uses; }
+        std::set<std::string> uses() const { return isVariable() && address && !nameless() && !asWritten ? CellSplitter::identifiers(type) : chunk.uses; }
         bool declares(const std::string& name) const { return std::count(chunk.names.begin(), chunk.names.end(), name); }
         bool usesAny(const std::set<std::string>& names) const {
             for (auto& u : uses()) if (names.count(u)) return true;
@@ -223,6 +235,11 @@ public:
                 p.error = errors;
                 p.notes.clear();
                 return p;
+            }
+            // What the compiler prints can name things that no header the cell included declares.
+            if (broken->address && !broken->nameless() && !broken->asWritten && !(broken->chunk.deduced() ? broken->chunk.value : broken->chunk.type).empty()) {
+                broken->asWritten = true;
+                continue;
             }
             p.notes += "note: " + broken->label() + " no longer compiles and was removed.\n";
             p.entries.erase(broken);
@@ -405,8 +422,9 @@ private:
                 out << lineMark(e.cell, c.line) << c.text;
             } else if (e.variable < 0) {
                 out << lineMark(e.cell, c.line) << "inline auto np_type" << id << "() { return np::Type<"
-                    << (!e.nameless() ? e.type : c.deduced() ? "decltype(auto(" + value(e.cell, c) + "))" : c.type) << ">{}; }"
-                    << " static auto& " << name << " = *(np::Stored<decltype(np_type" << id << "())::type, " << e.size << ">*)" << e.address << ";";
+                    << (!e.nameless() && !e.asWritten ? e.type : c.deduced() ? "decltype(auto(" + value(e.cell, c) + "))" : c.type) << ">{}; }"
+                    << " static auto& " << name << " = np::at<decltype(np_type" << id << "())::type, " << e.size << ">((void*)" << e.address << ");";
+                if (e.asWritten) out << " static_assert(np::prints_as<decltype(np_type" << id << "())::type>(\"" << e.type << "\"));";
             } else if (c.kind == Chunk::Variable) {
                 const auto old = std::find_if(p.old.begin(), p.old.end(), [&](const Entry& o) { return o.declares(name); });
                 const bool reuse = old != p.old.end() && !old->nameless() && old->chunk.kind == Chunk::Variable;
@@ -500,12 +518,17 @@ private:
     static Entries::iterator brokenEntry(Entries& entries, const std::string& errors, int cell) {
         int in = 0, line = 0;
         std::istringstream lines(errors);
-        for (std::string l; std::getline(lines, l);)
+        std::string l;
+        while (std::getline(lines, l))
             if (l.find("error: ") != l.npos) {
                 if (sscanf(l.c_str(), "In [%d]:%d:", &in, &line) != 2) in = 0;
                 break;
             }
         if (!in || in == cell) return entries.end();
+        // Several variables can be on one line of a cell. The code the message quotes has the number of the right one.
+        size_t index = 0;
+        if (std::getline(lines, l))
+            if (const size_t at = l.find("inline auto np_type"); at != l.npos && sscanf(l.c_str() + at, "inline auto np_type%zu", &index) == 1 && index < entries.size()) return entries.begin() + index;
         return std::find_if(entries.begin(), entries.end(), [&](const Entry& e) {
             const int first = e.chunk.line, last = first + (int)std::count(e.chunk.text.begin(), e.chunk.text.end(), '\n');
             return e.cell == in && line >= first && line <= last;

@@ -21,6 +21,11 @@ GROUPS = {
         ("matrix b = a * a + a;\nb", "{  2  6 12 20 }\n"),
         ("a = b; a", "{  2  6 12 20 }\n"),
         ("a.type", "dtype::Float\n"),
+        ("#include <chrono>\nauto t0 = std::chrono::steady_clock::now(); std::chrono::milliseconds ms(3);", ""),   # their full names need <ratio>
+        ("t0 <= std::chrono::steady_clock::now() && ms.count() == 3", "1\n"),
+        ('NSString* text = @"ab"; id object = text; auto next = ^(int i) { return i + 1; };', ""),
+        ("text.length + [object length] + next(1)", "6\n"),
+        ('text = @"abc"; text.length', "3\n"),
         ("matrix m = matrix::of<float>({1, 2});\nmatrix twice() { return m + m; }\ntwice()", "{ 2 4 }\n"),
         ("auto scale = [&](matrix x) { return x * m; };\nscale(m)", "{ 1 4 }\n"),
         ("m = m + m; scale(m)", "{  4 16 }\n"),
