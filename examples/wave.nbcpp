@@ -1,7 +1,7 @@
 {
   "cells": [
     {
-      "executionCount": 1,
+      "executionCount": 14,
       "id": "C5E461A5-4756-4C4B-9610-6257510CF806",
       "language": "matrix",
       "outputs": [
@@ -13,187 +13,76 @@
       "source": "matrix a = matrix::of<float>({1, 2, 3, 4});\na * a + a"
     },
     {
-      "executionCount": 2,
-      "id": "38FB9E60-E8E1-482D-B46A-CB991254E292",
+      "executionCount": 1,
+      "id": "61B66BDB-5037-4E07-95C3-24E6C1893627",
       "language": "matrix",
       "outputs": [],
-      "source": "#include \"renderer.h\"\nauto r = Renderer::init(900, 500, \"wave\");\nauto [g] = r.subplots<GraphViewer>();\nmatrix x = matrix::arange(0, 200) * 0.05f;\nauto wave = g->plot(x, matrix::sin(x));"
+      "source": "#include \"renderer.h\"\nauto ren = Renderer::init(900, 500, \"wave\");"
+    },
+    {
+      "executionCount": 2,
+      "id": "D2D7DB92-4A1C-45A6-A48F-8D1672BA7847",
+      "language": "matrix",
+      "outputs": [
+        {
+          "kind": "stderr",
+          "text": "2026-12-30 06:40:35.236 neptune-kernel[77957:19298395] CopyInplaceGPU_2_2_0\n"
+        }
+      ],
+      "source": "auto [plt] = ren.subplots<PlotterViewer>(1, 1);"
     },
     {
       "executionCount": 3,
-      "id": "40AFE791-6BFB-4256-A9B2-261716027674",
+      "id": "A87FB2D4-1AB4-4CA5-89A4-3FDF9E5EC30C",
       "language": "matrix",
       "outputs": [],
-      "source": "float t = 0, speed = 0.05f;\nneptune::on_frame([&] { t += speed; wave.update(x, matrix::sin(x + t)); });"
+      "source": "auto [viw] = ren.subplots<Viewer>(1, 1);"
     },
     {
       "executionCount": 4,
-      "id": "94EA2479-7FBB-4654-91F1-4ED14FAB0470",
+      "id": "1E2F8AA3-5E52-4805-86B5-8786D3DC1EE6",
       "language": "matrix",
-      "outputs": [
-        {
-          "kind": "stdout",
-          "text": "284.404\n"
-        }
-      ],
-      "source": "speed = 0.07f;\nt"
+      "outputs": [],
+      "source": "using mx = matrix;"
     },
     {
       "executionCount": 5,
-      "id": "6206AB17-1AC3-404C-8FDB-2565DAC0F9D1",
+      "id": "44E52B28-D48C-4BEA-8EED-F94BD23E1840",
       "language": "matrix",
       "outputs": [],
-      "source": "speed = 0.46f;"
+      "source": "mx r = mx::rand({1000});"
     },
     {
       "executionCount": 6,
-      "id": "579AC72F-1FC1-4F31-80CF-17FCD38868A3",
+      "id": "ED4027C0-4CC8-4500-831B-307C930E2DB1",
       "language": "matrix",
       "outputs": [],
-      "source": "neptune::stop_frames()"
+      "source": "mx theta = mx::rand({1000}) * M_2_PI;"
     },
     {
       "executionCount": 7,
-      "id": "E88938EF-A28A-484E-BD3A-0C5EA7FBB25C",
+      "id": "C4354513-401C-49E4-B3B3-2E145E81DED3",
       "language": "matrix",
       "outputs": [],
-      "source": "x = matrix::linespace(0.0f, 10.0f, 100);\nwave.update(x, 0.1 * matrix::exp(x));"
-    },
-    {
-      "executionCount": 8,
-      "id": "4884A784-4217-4F63-A539-D5DD180E3AA9",
-      "language": "matrix",
-      "outputs": [],
-      "source": "x = 0.3 * x;"
-    },
-    {
-      "executionCount": 9,
-      "id": "22D8CDA4-6673-4934-B412-6E1D11AB7846",
-      "language": "matrix",
-      "outputs": [],
-      "source": "wave.update(x, 0.1 * matrix::exp(x));"
+      "source": "mx z = mx::rand({1000})"
     },
     {
       "executionCount": 10,
-      "id": "B44CDD85-F84E-45A9-9215-F45FA78A9E1C",
-      "language": "matrix",
-      "outputs": [
-        {
-          "kind": "stdout",
-          "text": "matrix: 0D \n3 \n"
-        }
-      ],
-      "source": "x.max()"
-    },
-    {
-      "executionCount": 11,
-      "id": "05BCBE58-0884-4FF9-A2DB-47E1BEC61A06",
-      "language": "matrix",
-      "outputs": [
-        {
-          "kind": "stdout",
-          "text": "{          0  0.0030303 0.00606061 0.00909091  0.0121212  0.0151515  0.0181818  0.0212121  0.0242424  0.0272727   0.030303  0.0333333  0.0363636  0.0393939  0.0424242  0.0454545  0.0484849  0.0515152  0.0545455  0.0575758  0.0606061  0.0636364  0.0666667   0.069697  0.0727273  0.0757576  0.0787879  0.0818182  0.0848485  0.0878788  0.0909091  0.0939394  0.0969697        0.1    0.10303   0.106061   0.109091   0.112121   0.115152   0.118182   0.121212   0.124242   0.127273   0.130303   0.133333   0.136364   0.139394   0.142424   0.145455   0.148485   0.151515   0.154545   0.157576   0.160606   0.163636   0.166667   0.169697   0.172727   0.175758   0.178788   0.181818   0.184849   0.187879   0.190909   0.193939    0.19697        0.2    0.20303   0.206061   0.209091   0.212121   0.215152   0.218182   0.221212   0.224242   0.227273   0.230303   0.233333   0.236364   0.239394   0.242424   0.245455   0.248485   0.251515   0.254545   0.257576   0.260606   0.263636   0.266667   0.269697   0.272727   0.275758   0.278788   0.281818   0.284849   0.287879   0.290909   0.293939    0.29697        0.3 }\n"
-        }
-      ],
-      "source": "x = 0.1 * x"
-    },
-    {
-      "executionCount": 12,
-      "id": "8CBC0479-F83E-4479-937B-63BD2AA11BF3",
-      "language": "matrix",
-      "outputs": [
-        {
-          "kind": "stdout",
-          "text": "matrix: 0D \n0.3 \n"
-        }
-      ],
-      "source": "x.max()"
-    },
-    {
-      "executionCount": 13,
-      "id": "77DC2006-C079-4E36-9EFC-4CCD27844E89",
+      "id": "CA1265F4-9DA0-4365-A2F1-9FB68E398F0C",
       "language": "matrix",
       "outputs": [],
-      "source": "wave.update(x, 0.1 * matrix::exp(x));"
+      "source": "mx points = mx::stack({r * mx::cos(theta), z, r * mx::sin(theta)}, -1);"
     },
     {
-      "executionCount": 14,
-      "id": "01BA3FF2-84B1-4EA1-A4E9-829D03D10E17",
+      "executionCount": 9,
+      "id": "9963A53C-8A95-469B-9BA4-A51A0916A838",
       "language": "matrix",
       "outputs": [],
-      "source": "auto [p] = r.subplots<Viewer>(1, 1);"
-    },
-    {
-      "executionCount": 15,
-      "id": "5B01FFBB-54E5-4189-8B7C-735961AAE9DC",
-      "language": "matrix",
-      "outputs": [],
-      "source": "matrix x = matrix::linespace(-1.0f, 1.0f, 100) * 2.0f;\nauto [X, Y] = matrix::meshgrid(x, x);"
-    },
-    {
-      "executionCount": 16,
-      "id": "8EEFB26E-F6F2-4032-B6CF-440CFDB5195E",
-      "language": "matrix",
-      "outputs": [],
-      "source": "X = X.flatten();\nY = Y.flatten();"
-    },
-    {
-      "executionCount": 17,
-      "id": "C16A8F2A-0EF1-4057-9C40-47677AEE0E45",
-      "language": "matrix",
-      "outputs": [],
-      "source": "matrix Z = matrix::exp(-1.0f * (X*X + Y*Y));"
-    },
-    {
-      "executionCount": 18,
-      "id": "E051E205-5AB9-4616-9613-ADE79B1EF562",
-      "language": "matrix",
-      "outputs": [],
-      "source": "auto cloud = p->points(matrix::stack({X, Y, Z}, -1), matrix::of({1.0f, 1.0f, 1.0f, 1.0f}));"
-    },
-    {
-      "executionCount": 19,
-      "id": "B1FB2375-3E79-4190-ABF2-D6D108EEA34F",
-      "language": "matrix",
-      "outputs": [],
-      "source": "auto c = matrix::concat({get_colormap_jet(Z), Z.ones().unsqueeze(-1)}, -1);"
-    },
-    {
-      "executionCount": 20,
-      "id": "57C3A29B-E9A3-449C-A7FA-3F1BFAA5CA9F",
-      "language": "matrix",
-      "outputs": [],
-      "source": "cloud.update(matrix::stack({X, Z, Y}, -1), c)"
-    },
-    {
-      "executionCount": 21,
-      "id": "7D16B2D1-7FB6-46B0-BABB-90070ADA6927",
-      "language": "matrix",
-      "outputs": [
-        {
-          "kind": "stdout",
-          "text": "Shape is [ 10000, 4, ]\n"
-        }
-      ],
-      "source": "c.printShape()"
-    },
-    {
-      "executionCount": 28,
-      "id": "D0AF971D-F34B-499C-AF46-398B090EDC81",
-      "language": "matrix",
-      "outputs": [],
-      "source": "neptune::on_frame([&]() {\n    t += 0.1 * speed;\n    Z = sin(t) * matrix::exp(-1.0f * (X*X + Y*Y));\n    c = matrix::concat({get_colormap_jet(matrix::abs(Z)), Z.ones().unsqueeze(-1)}, -1);\n    cloud.update(matrix::stack({X, Z, Y}, -1), c);\n});"
-    },
-    {
-      "executionCount": 29,
-      "id": "28AF6022-7AAA-4E66-9F81-2E05950923C6",
-      "language": "matrix",
-      "outputs": [],
-      "source": "neptune::stop_frames()"
+      "source": "auto cloud = viw->points(points, {1.0f, 1.0f, 1.0f, 1.0f});"
     },
     {
       "executionCount": 0,
-      "id": "8492FF43-3BC8-4A5C-9922-E0ED67F24B5F",
+      "id": "19D325EC-0337-46FC-9B67-B66BFA428B22",
       "language": "matrix",
       "outputs": [],
       "source": ""
