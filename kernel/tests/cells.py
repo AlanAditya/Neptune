@@ -53,6 +53,14 @@ GROUPS = {
         ("namespace n { int f() { return 2; } }\nn::f()", "2\n"),
         ("float sq(float x) { return x * x; }\nint sq(int x) { return -x; }", ""),
         ("std::cout << sq(3) << sq(2.f)", ["-34"]),
+        ("int r = 2;", ""),
+        ("int twice() { return r * 2; }\nint four() { return twice() * 2; }", ""),
+        ("#include <deque>\nauto r = std::deque<int>{1, 2, 3};", ["twice (In [21]) no longer compiles"]),   # r needs the new #include
+        ("r.size()", "3\n"),
+        ("int q = 2;\nint thrice() { return q * 3; }\nint nine() { return thrice() + 3; }", ""),
+        ("#include <bitset>", ""),
+        ("long q = 5;\nnine()", "18\n"),                  # moved after the #include, with what uses it
+        ("auto q = std::bitset<4>(5); q", ["0101"]),
     ],
     "lambdas": [
         ("int k = 3;\nauto scale = [&](int x) { return x * k; };", ""),

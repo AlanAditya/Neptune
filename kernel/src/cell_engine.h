@@ -349,11 +349,11 @@ private:
         }
         if (list[at].isVariable() && e.isVariable()) p.old.push_back(list[at]);
         list.erase(std::remove_if(list.begin() + at, list.end(), same), list.end());
-        // In the old one's place, unless it uses something declared after that. Then it goes last,
-        // followed by everything that uses it.
+        // In the old one's place, unless it uses something declared after that, or may: there's no telling
+        // what an #include or a using namespace declares. Then it goes last, followed by everything that uses it.
         const std::set<std::string> uses = e.uses(), name(e.chunk.names.begin(), e.chunk.names.end());
         const auto needed = [&](const Entry& o) { return std::any_of(o.chunk.names.begin(), o.chunk.names.end(), [&](auto& n) { return uses.count(n); }); };
-        if (std::none_of(list.begin() + at, list.end(), needed)) {
+        if (std::none_of(list.begin() + at, list.end(), [&](const Entry& o) { return needed(o) || (o.chunk.names.empty() && !o.usesAny(name)); })) {
             list.insert(list.begin() + at, std::move(e));
             return;
         }
