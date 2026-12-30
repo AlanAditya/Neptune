@@ -135,6 +135,7 @@ def run(kernel, name, cells, default_language="cpp"):
         should_fail = isinstance(expected, list) and expected[0] is FAILS
         parts = [e for e in expected if e is not FAILS] if isinstance(expected, list) else []
         good = message["success"] != should_fail and (all(e in output for e in parts) if parts else output == expected)
+        good = good and (should_fail or (message["compileUs"] > 0 and message["runUs"] >= 0))
         failures += not good
         title = source.replace("\n", " ")[:70]
         print(f"{name}: {'ok  ' if good else 'FAIL'} {time.time() - start:5.2f}s  {title}")

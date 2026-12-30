@@ -3,9 +3,10 @@
 // kernel per window).
 
 import * as vscode from 'vscode';
-import { KernelSession } from './kernelSession';
+import { CellTiming, KernelSession } from './kernelSession';
 import { findKernel } from './paths';
 import { toCellOutput, VSCODE_TO_LANGUAGE } from './serializer';
+import { CellTimings } from './timing';
 
 interface NotebookKernel {
   session: KernelSession;
@@ -15,6 +16,7 @@ interface NotebookKernel {
 export class NeptuneController implements vscode.Disposable {
   private readonly controller: vscode.NotebookController;
   private readonly kernels = new Map<string, NotebookKernel>();
+  private readonly timings = new CellTimings();
   private readonly disposables: vscode.Disposable[] = [];
 
   constructor() {
@@ -41,6 +43,7 @@ export class NeptuneController implements vscode.Disposable {
     vscode.workspace.notebookDocuments.forEach(preferForNeptune);
 
     this.disposables.push(
+      this.timings,
       vscode.workspace.onDidOpenNotebookDocument(preferForNeptune),
       vscode.workspace.onDidCloseNotebookDocument((notebook) => {
         const key = notebook.uri.toString();
@@ -81,10 +84,12 @@ export class NeptuneController implements vscode.Disposable {
     const execution = this.controller.createNotebookCellExecution(cell);
     execution.executionOrder = ++kernel.executionCount;
     execution.start(Date.now());
+    this.timings.set(cell, undefined);
     await execution.clearOutput();
 
     const language = VSCODE_TO_LANGUAGE[cell.document.languageId] ?? 'cpp';
     let success = false;
+    let timing: CellTiming | undefined;
     // Streamed chunks are appended as they arrive; collected so the execution
     // isn't ended while one is still in flight.
     const streamed: Thenable<void>[] = [];
@@ -97,12 +102,15 @@ export class NeptuneController implements vscode.Disposable {
         await execution.appendOutput(toCellOutput(output.kind, output.text));
       }
       success = result.success;
+      timing = result.timing;
     } catch (error) {
       await Promise.all(streamed);
       const message = error instanceof Error ? error.message : String(error);
       await execution.appendOutput(toCellOutput('error', message));
     }
-    execution.end(success, Date.now());
+    // Without an end time VS Code shows no total, which would hide that most of it is compiling.
+    execution.end(success, timing ? undefined : Date.now());
+    this.timings.set(cell, timing);
   }
 
   private kernelFor(notebook: vscode.NotebookDocument): NotebookKernel | undefined {

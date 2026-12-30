@@ -19,6 +19,7 @@
 #pragma once
 #include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <dlfcn.h>
@@ -26,6 +27,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <spawn.h>
 #include <sstream>
 #include <sys/wait.h>
@@ -172,6 +174,7 @@ public:
         bool ok = false;
         std::string error, notes, library;
         Entries entries, old;   // `old`: the variables this cell declares again
+        std::optional<std::chrono::microseconds> ran;   // how long its own code took, once it has run
     };
 
     // `environment` may not exist: then cells have the standard library.
@@ -236,7 +239,9 @@ public:
         if (!library) return dlerror();
         defined.clear();
         failure.clear();
+        const auto start = std::chrono::steady_clock::now();
         ((void (*)(Host*))dlsym(library, "np_run"))(&host);
+        p.ran = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start);
         const std::string error = std::exchange(failure, "");
         // A variable it didn't get to stays what it was.
         for (auto& old : p.old) {

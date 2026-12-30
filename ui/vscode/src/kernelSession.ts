@@ -11,10 +11,18 @@ export interface KernelOutput {
   text: string;
 }
 
+/** In microseconds. A cell that didn't compile has no `runUs`. */
+export interface CellTiming {
+  compileUs: number;
+  runUs?: number;
+}
+
 export interface RunResult {
   success: boolean;
   /** Terminal outputs from the kernel's `done` message (e.g. a compile error). */
   outputs: KernelOutput[];
+  /** Missing if the cell wasn't compiled, or from an older kernel. */
+  timing?: CellTiming;
 }
 
 export type OutputHandler = (text: string, isStderr: boolean) => void;
@@ -108,7 +116,7 @@ export class KernelSession {
   }
 
   private handleLine(line: string): void {
-    let message: { type?: string; id?: string; text?: string; stderr?: boolean; success?: boolean; outputs?: KernelOutput[] };
+    let message: { type?: string; id?: string; text?: string; stderr?: boolean; success?: boolean; outputs?: KernelOutput[]; compileUs?: number; runUs?: number };
     try {
       message = JSON.parse(line);
     } catch {
@@ -122,7 +130,9 @@ export class KernelSession {
       run.onOutput(message.text ?? '', message.stderr === true);
     } else if (message.type === 'done') {
       this.pending.delete(message.id!);
-      run.resolve({ success: message.success === true, outputs: message.outputs ?? [] });
+      const { compileUs, runUs } = message;
+      const timing = compileUs === undefined ? undefined : { compileUs, runUs };
+      run.resolve({ success: message.success === true, outputs: message.outputs ?? [], timing });
     }
   }
 

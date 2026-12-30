@@ -23,12 +23,13 @@ One JSON object per line. Requests go to stdin and run in order:
 Output arrives on stdout as the cell prints it, then exactly one `done` per request:
 
 ```json
-{"type":"done","id":"1","success":true,"outputs":[]}
+{"type":"done","id":"1","success":true,"outputs":[],"compileUs":583201,"runUs":4}
 {"type":"output","id":"2","stderr":false,"text":"hello world5\n"}
-{"type":"done","id":"2","success":true,"outputs":[]}
+{"type":"done","id":"2","success":true,"outputs":[],"compileUs":601377,"runUs":21}
 ```
 
-A failed cell has `"success":false` and its error in `outputs`. Close stdin to end the kernel; to
+`compileUs` is how long the cell took to compile and load, and `runUs` its own code, in microseconds; a cell
+that didn't compile has no `runUs`. A failed cell has `"success":false` and its error in `outputs`. Close stdin to end the kernel; to
 interrupt a cell, kill it. Without a `language`, a cell is plain C++ (`cpp`).
 
 ## How a cell runs

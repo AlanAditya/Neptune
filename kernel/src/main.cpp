@@ -4,6 +4,7 @@
 //  in:  {"id": "<cellID>", "language": "<environment>", "source": "..."}
 //  out: {"type": "output", "id": "<cellID>", "stderr": bool, "text": "..."}   (0+, streamed live)
 //  out: {"type": "done", "id": "<cellID>", "success": bool, "outputs": [...]} (exactly 1, terminal)
+//       with "compileUs" if it was compiled and "runUs" if it ran: microseconds. Loading counts as compiling.
 //
 // Requests are handled one at a time, in the order received. A worker thread reads them and compiles;
 // cells run on the main thread, which draws the windows they opened the rest of the time.
@@ -45,9 +46,11 @@ static void sendLine(const std::string& line) {
 static void sendOutput(const std::string& id, const std::string& text, bool isStderr) {
     sendLine("{\"type\":\"output\",\"id\":" + Json::quote(id) + ",\"stderr\":" + (isStderr ? "true" : "false") + ",\"text\":" + Json::quote(text) + "}");
 }
-static void sendDone(const std::string& id, const std::string& error) {
+using Time = std::optional<std::chrono::microseconds>;
+static void sendDone(const std::string& id, const std::string& error, Time compiled = {}, Time ran = {}) {
     sendLine("{\"type\":\"done\",\"id\":" + Json::quote(id) + ",\"success\":" + (error.empty() ? "true" : "false") + ",\"outputs\":[" +
-             (error.empty() ? "" : "{\"kind\":\"error\",\"text\":" + Json::quote(error) + "}") + "]}");
+             (error.empty() ? "" : "{\"kind\":\"error\",\"text\":" + Json::quote(error) + "}") + "]" +
+             (compiled ? ",\"compileUs\":" + std::to_string(compiled->count()) : "") + (ran ? ",\"runUs\":" + std::to_string(ran->count()) : "") + "}");
 }
 
 // Sends what this process prints as a cell's output, for as long as it lives.
@@ -186,18 +189,23 @@ private:
             engines[language] = std::make_unique<CellEngine>(environment);
         }
         CellEngine* engine = engines[language].get();
+        const auto now = std::chrono::steady_clock::now;
+        const auto start = now();
         auto prepared = engine->prepare(source, cell);
+        auto compiled = now() - start;
         std::string error = prepared.error, frameError;
         if (prepared.ok) {
             mainLoop.run([&] {
                 if (std::find(started.begin(), started.end(), engine) == started.end()) started.push_back(engine);
                 frameError = engine->takeFrameError();
                 OutputCapture capture(id);
+                const auto loading = now();
                 error = engine->run(prepared);
+                compiled += now() - loading - prepared.ran.value_or(std::chrono::microseconds(0));
             });
         }
         if (const std::string notes = frameError + prepared.notes; !notes.empty()) sendOutput(id, notes, true);
-        sendDone(id, error);
+        sendDone(id, error, std::chrono::duration_cast<std::chrono::microseconds>(compiled), prepared.ran);
     }
 };
 
