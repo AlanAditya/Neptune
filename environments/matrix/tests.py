@@ -20,6 +20,7 @@ GROUPS = {
         ("matrix a = matrix::of<float>({1, 2, 3, 4});", ""),
         ("matrix b = a * a + a;\nb", "{  2  6 12 20 }\n"),
         ("a = b; a", "{  2  6 12 20 }\n"),
+        ("a.type", "dtype::Float\n"),
         ("matrix m = matrix::of<float>({1, 2});\nmatrix twice() { return m + m; }\ntwice()", "{ 2 4 }\n"),
         ("auto scale = [&](matrix x) { return x * m; };\nscale(m)", "{ 1 4 }\n"),
         ("m = m + m; scale(m)", "{  4 16 }\n"),
