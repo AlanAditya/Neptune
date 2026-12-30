@@ -1,0 +1,78 @@
+{
+  "cells": [
+    {
+      "executionCount": 2,
+      "id": "FABD0B52-20AB-482B-8373-5641FCD48B8F",
+      "language": "cpp",
+      "outputs": [],
+      "source": "#include <cstdint>\n#include <string>\n#include <string_view>\n#include <unordered_map>"
+    },
+    {
+      "executionCount": 3,
+      "id": "F4AF28F0-4FAB-4BAF-800D-EB8144CCA60E",
+      "language": "cpp",
+      "outputs": [],
+      "source": "using WordCounts = std::unordered_map<std::string_view, uint32_t>;"
+    },
+    {
+      "executionCount": 4,
+      "id": "19F576FE-EEFE-4D9E-818E-DDC1DE44BB99",
+      "language": "cpp",
+      "outputs": [],
+      "source": "inline bool is_space(unsigned char c) {\n    return ' ' == c || ('\\t' <= c && c <= '\\r');\n}\n\ninline bool is_word(unsigned char c) {\n    return ('A' <= c && c <= 'Z') || ('a' <= c && c <= 'z') || ('0' <= c && c <= '9') || c == '_' || c >= 128;\n}"
+    },
+    {
+      "executionCount": 7,
+      "id": "14980190-0305-4633-936F-1E93F38B3743",
+      "language": "cpp",
+      "outputs": [],
+      "source": "WordCounts count_words(std::string& text) {\n    size_t n = text.length();\n    for (int i = 0; i < n; i++) \n        text[i] = ('A' <= text[i] && text[i] <= 'Z') ? text[i] - 'A' + 'a' : text[i];\n    \n    WordCounts counts;\n    std::string_view view = text;\n    \n    for (size_t i = 0; i < n;) {\n        if (is_space(view[i])) { i++; continue; }\n        size_t j = i+1;\n        if (is_word(view[i]))\n            while (j < n && is_word(view[j])) j++;\n        counts[view.substr(i, j - i)]++;\n        i = j;\n    }\n    return counts;\n}"
+    },
+    {
+      "executionCount": 8,
+      "id": "EC333CE7-F194-40F7-AD1E-B77DAFAA7782",
+      "language": "cpp",
+      "outputs": [
+        {
+          "kind": "stdout",
+          "text": "blue 1\n! 2\nred 1\nfast 1\nis 2\nfaster 1\ncar 2\nthe 2\n"
+        }
+      ],
+      "source": "std::string text = \"The red car is fast!\\nThe blue car is faster!\";\nfor (auto& [word, n] : count_words(text))\n    std::cout << word << \" \" << n << \"\\n\";"
+    },
+    {
+      "executionCount": 3,
+      "id": "448D6082-510D-4154-ABFC-8F18B581BAE7",
+      "language": "cpp",
+      "outputs": [],
+      "source": ""
+    },
+    {
+      "executionCount": 4,
+      "id": "F93B6CF6-A8F3-4B57-91B4-ABAC564126F1",
+      "language": "cpp",
+      "outputs": [],
+      "source": "// Changing text invalidates counts: run the next cell again after this one.\nstd::string text = \"The red car is fast!\\nThe blue car is faster!\";"
+    },
+    {
+      "executionCount": 5,
+      "id": "3B0E692B-5FFA-4D20-96A8-CFC1C69525EE",
+      "language": "cpp",
+      "outputs": [
+        {
+          "kind": "stdout",
+          "text": "blue 1\n! 2\nred 1\nfast 1\nis 2\nfaster 1\ncar 2\nthe 2\n"
+        }
+      ],
+      "source": "WordCounts counts = count_words(text);\nfor (auto& [word, n] : counts)\n    std::cout << word << \" \" << n << \"\\n\";"
+    },
+    {
+      "executionCount": 0,
+      "id": "3F2B3714-794E-4EA3-B320-27CCC0B181B4",
+      "language": "cpp",
+      "outputs": [],
+      "source": ""
+    }
+  ],
+  "format": 1
+}
