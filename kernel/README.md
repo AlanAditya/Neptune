@@ -48,7 +48,9 @@ the system loading the library.
 - A last line without a `;` shows its value.
 - Declaring a variable, function or type again replaces it. A cell that doesn't compile changes nothing.
 - `neptune::on_frame(f)` calls `f` on every frame until `neptune::stop_frames()`.
-- An object with `is_open()` and `poll()` is a window: the kernel polls it between cells.
+- An object with `is_open()` and `poll()` is a window: the kernel polls it between cells. If it also has
+  `bool refresh(bool changed)`, that is called instead, with whether a cell or `on_frame` has just run. It
+  returns whether it is still drawing; while it isn't, the kernel calls it less often.
 
 Limits:
 

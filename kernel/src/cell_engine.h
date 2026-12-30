@@ -43,12 +43,13 @@ namespace neptune {
 struct Host {
     void* self;
     void (*defined)(void* self, int variable, void* address, const char* type, unsigned long size);
-    void (*idle)(void* self, void* object, void (*poll)(void*));
+    void (*idle)(void* self, void* object, bool (*poll)(void*, bool changed));
     void (*frame)(void* self, void* function, void (*call)(void*));
     void (*failed)(void* self, const char* error);
 };
 
 static constexpr const char* kCellRuntime = R"CPP(
+#include <concepts>
 #include <cstdio>
 #include <exception>
 #include <iostream>
@@ -65,7 +66,7 @@ namespace np {
 struct Host {
     void* self;
     void (*defined)(void*, int, void*, const char*, unsigned long);
-    void (*idle)(void*, void*, void (*)(void*));
+    void (*idle)(void*, void*, bool (*)(void*, bool));
     void (*frame)(void*, void*, void (*)(void*));
     void (*failed)(void*, const char*);
 };
@@ -122,11 +123,20 @@ template <class T> constexpr bool prints_as(std::string_view name) {
 template <class T, class Old> T& place(void* storage, void* old) {
     return *(T*)(old && std::is_same_v<T, Old> ? old : storage);
 }
+// Lets a window draw. Returns whether it wants to again for the next frame: one without refresh() always does.
+template <class T> bool poll(void* window, bool changed) {
+    bool drawing = true;
+    guard([&] {
+        if constexpr (requires(T& w) { { w.refresh(changed) } -> std::same_as<bool>; }) drawing = ((T*)window)->refresh(changed);
+        else ((T*)window)->poll();
+    });
+    return drawing;
+}
 template <class T> void define(int variable, T& at) {
     static const std::string name(type_name<T>());
     void* p = const_cast<void*>((const volatile void*)std::addressof(at));
     host->defined(host->self, variable, p, name.c_str(), sizeof(T));
-    if constexpr (requires { at.is_open(); at.poll(); }) host->idle(host->self, p, [](void* r) { guard([&] { ((T*)r)->poll(); }); });
+    if constexpr (requires { at.is_open(); at.poll(); }) host->idle(host->self, p, poll<T>);
 }
 template <class T, class F> void init(int variable, T& at, bool live, F value) {
     using U = std::remove_const_t<decltype(value())>;   // for a lambda, not T but its twin
@@ -203,7 +213,7 @@ public:
             [](void* self, int variable, void* address, const char* type, unsigned long size) {
                 ((CellEngine*)self)->defined[variable] = {address, without(type, "np_cells::"), size};
             },
-            [](void* self, void* object, void (*poll)(void*)) { ((CellEngine*)self)->windows[object] = poll; },
+            [](void* self, void* object, bool (*poll)(void*, bool)) { ((CellEngine*)self)->windows[object] = poll; },
             [](void* self, void* function, void (*call)(void*)) { ((CellEngine*)self)->frame = {function, call}; },
             [](void* self, const char* error) { ((CellEngine*)self)->failure = error; }};
     }
@@ -282,9 +292,12 @@ public:
     }
 
     // Draws the windows cells opened and calls on_frame's function. Main thread, between cells.
+    // `changed`: a cell has run since the last call. Returns whether to call it again for the next frame.
     bool hasWindows() const { return !windows.empty() || frame.second; }
-    void idle() {
+    bool idle(bool changed) {
+        bool drawing = false;
         if (frame.second) {
+            changed = drawing = true;
             failure.clear();
             const auto f = frame;
             f.second(f.first);
@@ -293,7 +306,8 @@ public:
                 frameError = "on_frame stopped: " + std::exchange(failure, "") + "\n";
             }
         }
-        for (auto& [object, poll] : windows) poll(object);
+        for (auto& [object, poll] : windows) drawing |= poll(object, changed);
+        return drawing;
     }
     std::string takeFrameError() { return std::exchange(frameError, ""); }
 
@@ -307,7 +321,7 @@ private:
     Entries entries;
     Host host;
     std::map<int, std::tuple<void*, std::string, unsigned long>> defined;   // by the running cell
-    std::map<void*, void (*)(void*)> windows;
+    std::map<void*, bool (*)(void*, bool)> windows;
     std::pair<void*, void (*)(void*)> frame{};
     std::string failure, frameError;   // what the running cell, or the last frame, threw
 

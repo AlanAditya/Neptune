@@ -114,14 +114,15 @@ public:
         changed.notify_all();
         changed.wait(lock, [&] { return !job; });
     }
-    // `idle` returns whether to call it again soon, for the next frame.
-    [[noreturn]] void loop(const std::function<bool()>& idle) {
+    // `idle` is told whether a job has just run, and returns when to call it again: nothing means after the next job.
+    [[noreturn]] void loop(const std::function<std::optional<std::chrono::milliseconds>(bool)>& idle) {
         std::unique_lock lock(mutex);
-        for (bool drawing = false;;) {
+        for (std::optional<std::chrono::milliseconds> wait;;) {
             const auto ready = [&] { return bool(job); };
-            if (drawing) changed.wait_for(lock, std::chrono::microseconds(4000), ready);
+            if (wait) changed.wait_for(lock, *wait, ready);
             else changed.wait(lock, ready);
-            if (job) {
+            const bool ran = ready();
+            if (ran) {
                 const auto running = job;
                 lock.unlock();
                 running();
@@ -130,7 +131,7 @@ public:
                 changed.notify_all();
             }
             lock.unlock();
-            drawing = idle();
+            wait = idle(ran);
             lock.lock();
         }
     }
@@ -161,13 +162,14 @@ public:
     }
 
     [[noreturn]] void loop() {
-        mainLoop.loop([this] {
-            bool windows = false;
+        mainLoop.loop([this](bool ran) -> std::optional<std::chrono::milliseconds> {
+            bool windows = false, drawing = false;
             for (CellEngine* engine : started) {
-                engine->idle();
+                drawing |= engine->idle(ran);
                 windows |= engine->hasWindows();
             }
-            return windows;
+            if (!windows) return {};
+            return std::chrono::milliseconds(drawing ? 4 : 16);   // still windows only wait for input
         });
     }
 

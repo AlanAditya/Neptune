@@ -53,6 +53,17 @@ GROUPS = {
         ("r.close(); r.is_open()", "0\n"),
         ("x.shape()[0]", "200\n"),
     ],
+    "redraw": [   # a window draws only while something changes. Watched from a thread: running a cell is a change
+        ('#include "renderer.h"\n#include <thread>\n#include <unistd.h>\nauto r = Renderer::init(400, 300, "Neptune redraw test");\n'
+         "auto [v] = r.subplots<Viewer>();\nmatrix points = matrix::rand({100, 3}); points.eval_metal();\n"
+         "auto cloud = v->points(points, {1.0f, 1.0f, 1.0f, 1.0f});\nint still = -1, updated = -1;", ""),
+        ("SLEEP", 1),
+        ("std::thread([] {\n    usleep(500000); auto before = v->current_pass_id;\n    usleep(500000); still = v->current_pass_id - before; before = v->current_pass_id;\n"
+         "    cloud.update(points, {1.0f, 0.0f, 0.0f, 1.0f});\n    usleep(500000); updated = v->current_pass_id - before;\n}).detach();", ""),
+        ("SLEEP", 1.6),
+        ("std::cout << still << (updated > 0);", "01"),
+        ("r.close();", ""),
+    ],
 }
 
 if __name__ == "__main__":

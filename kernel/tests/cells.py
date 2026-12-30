@@ -107,6 +107,17 @@ GROUPS = {
         ("SLEEP", 0.3),
         ("n > 20", "1\n"),
         ("neptune::stop_frames();", ""),
+        ("struct Polled { int polls = 0; bool is_open() { return true; } int poll() { return ++polls; } };\nPolled w;", ""),
+        ("SLEEP", 0.3),
+        ("w.polls > 20", "1\n"),                          # as often as frames
+        ("struct Still { int calls = 0, changes = 0; bool is_open() { return true; } int poll() { return -1; }\n"
+         "    bool refresh(bool changed) { calls++; changes += changed; return false; } };\nStill s;", ""),
+        ("int calls = s.calls, changes = s.changes;", ""),
+        ("s.changes - changes", "1\n"),                   # the cell above, and nothing since
+        ("neptune::on_frame([] {});", ""),
+        ("SLEEP", 0.3),
+        ("s.changes - changes > 20", "1\n"),
+        ("neptune::stop_frames();", ""),
     ],
 }
 
