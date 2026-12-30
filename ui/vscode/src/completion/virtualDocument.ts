@@ -22,8 +22,8 @@ export interface CellText {
 
 export interface VirtualDocument {
   text: string;
-  /** Line in `text` where the current cell's first line sits. */
-  cellStartLine: number;
+  /** Line in `text` for a line of the current cell; preprocessor lines have been hoisted. */
+  lineOf(cellLine: number): number;
   language: CellLanguage;
   languageId: 'cpp' | 'objective-cpp';
 }
@@ -61,13 +61,17 @@ export function buildVirtualDocument(cells: CellText[], currentIndex: number): V
   const body: string[] = [];
   let currentIsTopLevel = false;
   let currentLines: string[] = [];
+  const currentHoisted = new Map<number, number>();
 
   cells.slice(0, currentIndex + 1).forEach((cell, index) => {
     if (cell.language !== language) {
       return;
     }
-    const lines = cell.source.split('\n').map((line) => {
+    const lines = cell.source.split('\n').map((line, cellLine) => {
       if (line.trimStart().startsWith('#')) {
+        if (index === currentIndex) {
+          currentHoisted.set(cellLine, PRELUDE[language].length + hoisted.length);
+        }
         hoisted.push(line);
         return '';
       }
@@ -96,7 +100,7 @@ export function buildVirtualDocument(cells: CellText[], currentIndex: number): V
 
   return {
     text: output.join('\n'),
-    cellStartLine,
+    lineOf: (cellLine) => currentHoisted.get(cellLine) ?? cellStartLine + cellLine,
     language,
     languageId: language === 'cpp' ? 'cpp' : 'objective-cpp',
   };

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { ClangdClient } from './completion/clangdClient';
-import { NeptuneCompletionProvider } from './completion/provider';
+import { NeptuneCompletionProvider, TRIGGERS } from './completion/provider';
 import { NeptuneController } from './controller';
 import { findClangd, findSdkPath } from './paths';
 import { NeptuneSerializer, newCodeCell } from './serializer';
@@ -49,10 +49,7 @@ export function activate(context: vscode.ExtensionContext): void {
         { notebookType: 'neptune-notebook', language: 'neptune-matrix' },
       ],
       completion,
-      '.',
-      ':',
-      '>',
-      '@',
+      ...TRIGGERS,
     ),
   );
 

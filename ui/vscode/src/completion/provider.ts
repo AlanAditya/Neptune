@@ -9,6 +9,10 @@ import { ClangdClient } from './clangdClient';
 import { VSCODE_TO_LANGUAGE } from '../serializer';
 import { buildVirtualDocument, CellText } from './virtualDocument';
 
+// Characters that start a completion only in a preprocessor line: `#include <`, not `a < b`.
+const DIRECTIVE_TRIGGERS = ['#', '<', '"', '/'];
+export const TRIGGERS = ['.', ':', '>', '@', ...DIRECTIVE_TRIGGERS];
+
 export class NeptuneCompletionProvider implements vscode.CompletionItemProvider {
   constructor(private readonly getClient: () => ClangdClient | undefined) {}
 
@@ -31,7 +35,12 @@ export class NeptuneCompletionProvider implements vscode.CompletionItemProvider 
     document: vscode.TextDocument,
     position: vscode.Position,
     token: vscode.CancellationToken,
+    context: vscode.CompletionContext,
   ): Promise<vscode.CompletionList | undefined> {
+    const isDirective = document.lineAt(position.line).text.trimStart().startsWith('#');
+    if (!isDirective && DIRECTIVE_TRIGGERS.includes(context.triggerCharacter ?? '')) {
+      return undefined;
+    }
     const notebook = vscode.workspace.notebookDocuments.find(
       (candidate) =>
         candidate.notebookType === 'neptune-notebook' &&
@@ -48,13 +57,14 @@ export class NeptuneCompletionProvider implements vscode.CompletionItemProvider 
       return undefined;
     }
     const virtual = buildVirtualDocument(codeCells.map(textOf), currentIndex);
+    const virtualLine = virtual.lineOf(position.line);
     let result: lsp.CompletionItem[] | lsp.CompletionList | null;
     try {
       result = await client.complete(
         client.fileFor(keyOf(notebook), virtual.language),
         virtual.languageId,
         virtual.text,
-        virtual.cellStartLine + position.line,
+        virtualLine,
         position.character,
       );
     } catch {
@@ -65,9 +75,12 @@ export class NeptuneCompletionProvider implements vscode.CompletionItemProvider 
     }
 
     const items = Array.isArray(result) ? result : result.items;
+    if (isDirective) {
+      items.forEach((item) => replaceCloser(item, document.lineAt(position.line).text[position.character]));
+    }
     const isIncomplete = Array.isArray(result) ? false : result.isIncomplete;
     return new vscode.CompletionList(
-      items.map((item) => toVSCodeItem(item, virtual.cellStartLine, position.line)),
+      items.map((item) => toVSCodeItem(item, virtualLine, position.line)),
       isIncomplete,
     );
   }
@@ -87,7 +100,15 @@ function keyOf(notebook: vscode.NotebookDocument): string {
   return createHash('sha1').update(notebook.uri.toString()).digest('hex').slice(0, 12);
 }
 
-function toVSCodeItem(item: lsp.CompletionItem, lineOffset: number, cellLine: number): vscode.CompletionItem {
+// clangd's header names end in `>` or `"`; when that is already there, replaces it instead of adding a second one.
+function replaceCloser(item: lsp.CompletionItem, next: string | undefined): void {
+  const edit = item.textEdit;
+  if (next && edit && 'range' in edit && /[>"]$/.test(edit.newText) && edit.newText.endsWith(next)) {
+    edit.range.end.character += 1;
+  }
+}
+
+function toVSCodeItem(item: lsp.CompletionItem, virtualLine: number, cellLine: number): vscode.CompletionItem {
   // clangd pads labels (e.g. " push_back(const T &x)") to line up its own
   // include-insertion bullets; that padding just looks odd in VS Code.
   const label: vscode.CompletionItemLabel = {
@@ -110,7 +131,7 @@ function toVSCodeItem(item: lsp.CompletionItem, lineOffset: number, cellLine: nu
   const asInsertText = (text: string) => (isSnippet ? new vscode.SnippetString(text) : text);
   const edit = item.textEdit;
   const range = edit ? ('range' in edit ? edit.range : edit.insert) : undefined;
-  if (edit && range && range.start.line - lineOffset === cellLine && range.end.line - lineOffset === cellLine) {
+  if (edit && range && range.start.line === virtualLine && range.end.line === virtualLine) {
     result.range = new vscode.Range(cellLine, range.start.character, cellLine, range.end.character);
     result.insertText = asInsertText(edit.newText);
   } else {
